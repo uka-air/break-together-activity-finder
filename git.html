@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Git Quest • Squat Coach</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:24px;background:#f5f4ec;color:#192f34;font:16px/1.5 system-ui}header,nav,.row,form{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{font-weight:850;font-size:24px}small,label{font: bold 13px monospace;letter-spacing:1px}nav{margin:26px 0;display:grid;grid-template-columns:repeat(15,1fr);gap:5px}button,input,textarea{font:inherit;border:0;border-radius:10px;padding:10px 15px}button{cursor:pointer;color:inherit;background:#e3e6db;font-weight:650}button:hover{box-shadow:0 0 0 2px #38937c}nav button{padding:9px 0}button:disabled{opacity:.45;pointer-events:none}.done,form button{background:#a4efbf}.active{background:#ffbb70}main{display:grid;grid-template-columns:2fr 3fr;gap:18px}section,article{padding:24px;border-radius:21px;background:white;border:1px solid #dedfd6;margin-bottom:16px;min-width:0}h1{font-size:32px;line-height:1.15;letter-spacing:-1px;margin:15px 0}p{margin:14px 0}code,pre,textarea{font:15px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{display:block;padding:12px;background:#edf5f1;border-radius:9px;margin:12px 0}article{background:#142c32;color:white}pre{height:165px;overflow:auto;color:#b2ebd3}input{min-width:0;flex:1;background:#25444b;color:white;font:16px monospace;padding:14px}input::placeholder{color:#b5c7ca}#next{background:#ffbd78;width:100%;margin-top:16px}textarea{width:100%;background:#fff1e0}svg{width:100%;display:block}footer{font-size:14px;color:#486366}#note{color:#11654d;font-weight:650}#branch{color:#adeccc}div{min-width:0}@media(max-width:740px){main{display:block}body{padding:14px}nav{grid-template-columns:repeat(8,1fr);margin:14px 0}section,article{padding:17px}pre{height:108px}h1{font-size:26px}}
+#editor textarea{color-scheme:light;background:#fff1e0;color:#142c32;-webkit-text-fill-color:#142c32;caret-color:#142c32;border:1px solid #896849;font:16px/1.55 monospace}
+#editor textarea:focus{outline:3px solid #11654d}
+#editor textarea::selection{background:#b3ded5;color:#142c32}
+</style>
+<header><span>🌱 Git Quest</span><small id=xp></small></header><nav id=path aria-label=Missions></nav>
+<main><div><section><label id=num></label><h1 id=title1></h1><p id=story></p><b id=goal></b><code id=example></code><div id=editor hidden><label for=file>coach.js</label><textarea rows=6 id=file></textarea><button id=save>Save file</button></div><div class=row><button id=hint>Get a hint</button><button id=retry>↻ Retry</button></div><p id=tip></p><div role=status id=note></div><button id=next>Next mission →</button></section>
+</div><div><article><div class=row><label>● &nbsp; PRACTICE TERMINAL</label><small id=branch></small></div><pre id=log1 aria-live=polite></pre><form id=terminal><input aria-label="Git command" id=cmd autocomplete=off autocapitalize=off spellcheck=false placeholder="Type a command…"><button>Run ↵</button></form></article>
+<section><div class=row><label>BRANCH MAP</label><small id=here></small></div><svg id=map1 viewBox="0 0 490 140" role=img aria-label="Branch positions"></svg><code id=legend></code><div id=changes></div></section></div></main>
+<footer>Squat Coach • Guided simulation only. No real files or accounts are changed. Progress saves in this browser. <span id=warning></span></footer>
+<script>
+const $=id=>document.getElementById(id), key='gitquest:v1'
+const lessons=[
+['Clone a project','Git keeps a history of your files. A repository (repo) holds the project and its history. Clone makes a copy on your computer.','Copy the team repo. This practice URL is fictional.','git clone https://example.org/coach.git','Cloned coach. We opened the folder for you.'],
+['Check your status','We changed the title in coach.js. Status shows which files have changed since your last save point.','Find the changed file.','git status','Modified: coach.js (not staged)'],
+['Stage your changes','Think of staging as choosing what goes into your next snapshot. The file stays on your computer.','Choose coach.js for the next commit.','git add coach.js','Staged coach.js. No commit yet.'],
+['Save your work','A commit records a snapshot locally. The message tells your teammates what changed.','Write a short message in quotes.','git commit -m "Update title"','Created local commit B.'],
+['Explore history','Read the newest commit first. In a real repo each commit has a longer ID.','Show a compact list of commits.','git log --oneline','B  Update title\nA  Start project'],
+['Get team updates','Pull fetches team updates and integrates them into your current branch. Here the team has made no new commits.','Check for updates before sharing.','git pull','Already up to date. Your local commit is still ahead.'],
+['Share your work','Push sends commits to the shared repo. This practice repo allows pushes to main.','Upload your saved work.','git push','Team main advanced from A to B.'],
+['List local branches','A branch is a movable name pointing to a commit. The star marks your current branch.','List the branches on this computer.','git branch','* main'],
+['Create a branch','Make a separate place to work on the counter. Predict where the star will stay.','Create feature-counter without switching.','git branch feature-counter','Created feature-counter at B. You are still on main.'],
+['Switch branches','Switch selects where your next commit will go.','Move to feature-counter.','git switch feature-counter','Switched to feature-counter.'],
+['Build the display','Start the display from feature-counter. The -c option creates a branch and switches to it in one step.','Create feature-ui and move there in one command.','git switch -c feature-ui','Now on feature-ui. We edited coach.js for you.'],
+['Merge the display','Save the display, then bring it into main. Always switch to the receiving branch first.','Stage coach.js.|Commit the display.|Return to main.|Bring feature-ui into main.','git add coach.js|git commit -m "Show reps"|git switch main|git merge feature-ui','Staged coach.js.|Created C on feature-ui.|Now on main at B.|Fast-forward to C. Main now includes the display.'],
+['Clean up','The display is already in main. Deleting the merged branch name keeps the commit.','Safely delete feature-ui.','git branch -d feature-ui','Deleted feature-ui. Main still has C.'],
+['Resolve a conflict','Your teammate committed a different label on feature-counter. Both branches changed the same line. Agree on a label before finishing the merge.','Merge feature-counter into main.|Replace the entire file with one line using the agreed label. Save it.|Stage the resolved file.|Commit the merge.','git merge feature-counter|const label = "Team reps";|git add coach.js|git commit -m "Combine labels"','CONFLICT in coach.js. Edit the file below the goal.|Saved. Stage the fix to mark it resolved.|Conflict resolved. Merge still in progress.|Merge commit E includes both branches.'],
+['Final boss','Your team needs a target of 10 reps. Work on a branch called goal, save coach.js, merge into main and push. Try it from memory.','Create goal, switch to it, edit coach.js, stage, commit, return to main, merge and push.','git branch goal|git switch goal|const target = 10;|git add coach.js|git commit -m "Set target"|git switch main|git merge goal|git push','Created goal.|Switched to goal.|Target saved.|Staged coach.js.|Created F on goal.|Back on main.|Fast-forward to F.|Team main is at F. All 15 missions complete!']
+]
+let n=0,k=0,best=0,history=[],h=0
+try{[n,k,best,history]=JSON.parse(localStorage.getItem(key))||[0,0,0,[]]}catch{}
+function state(){
+let t=n+k/10, b={main:t<3.1?'A':t<11.4?'B':t<13.4?'C':t<14.7?'E':'F'},cur='main'
+if(t>=8.1)b['feature-counter']=t>=13?'D':'B'
+if(t>=9.1&&t<10.1)cur='feature-counter'
+if(t>=10.1&&t<12.1)b['feature-ui']=t>=11.2?'C':'B'
+if(t>=10.1&&t<11.3)cur='feature-ui'
+if(t>=14.1)b.goal=t>=14.5?'F':'E'
+if(t>=14.2&&t<14.6)cur='goal'
+return {t,b,cur}}
+function draw(){
+let [title,story,goal,seq]=lessons[n],a=seq.split('|'),end=k===a.length,edit=a[k]?.startsWith('const'),{t,b,cur}=state()
+$('path').innerHTML=lessons.map((l,i)=>'<button title="'+l[0]+'" class="'+(i===n?'active':i<best?'done':'')+'" '+(i>best?'disabled':'')+' onclick="go('+i+')">'+(i+1)+'</button>').join('')
+$('xp').textContent=best*100+' XP · '+best+'/15'
+$('num').textContent='MISSION '+(n+1)+' / 15'+(n===14?'  ★':'')
+$('title1').textContent=title;$('story').textContent=story
+$('goal').textContent=end?'Mission complete ✓':goal.split('|')[n===14?0:k]
+$('example').hidden=end||n===14;$('example').style.display=end||n===14?'none':'block';$('example').textContent=a[k]||''
+$('editor').hidden=!edit;$('file').value=n===13?'<<<<<<< HEAD\nconst label = "Reps";\n=======\nconst label = "Count";\n>>>>>>> feature-counter':'const label = "Team reps";\nconst target = 5;'
+$('hint').disabled=end;$('next').hidden=!end;$('next').textContent=n===14?'Play again ↻':'Next mission →'
+$('tip').textContent='';h=0;$('note').textContent=end?(n===14?'1,500 XP! Show your coach how branch and switch differ.':'Saved ✓  ·  100 XP for first completion'):''
+$('branch').textContent=t?'⑂ '+cur:'~/projects';$('here').textContent=t?'📍 You are here · '+cur:'No repo yet'
+$('legend').textContent=t?Object.entries(b).map(([j,id])=>(cur===j?'★ ':'  ')+j+' → '+id).join('\n'):'No branches yet';let svg='',points={A:[25,70],B:[82,70],C:[225,28],D:[225,116],E:[340,70],F:[422,70]}
+for(let pair of ['AB','BC','BD','CE','DE','EF']){
+let [u,v]=pair,[x,y]=points[u],[X,Y]=points[v]
+if(t>=({B:3.1,C:11.2,D:13,E:13.4,F:14.5})[v])svg+='<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="#79a699" stroke-width="4"/>'}
+for(let [id,[x,y]] of Object.entries(points)){
+if(!t||t<({A:0,B:3.1,C:11.2,D:13,E:13.4,F:14.5})[id])continue
+svg+='<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+(b[cur]===id?'#ffbb70':'#bcebd7')+'"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle">'+id+'</text>'
+let names=Object.keys(b).filter(j=>b[j]===id)
+names.filter(j=>j===cur).forEach((j,i)=>svg+='<text font-size="15" font-weight="'+(cur===j?800:400)+'" x="'+(x-17)+'" y="'+(y+(y<50?36:-23))+'">'+(cur===j?'★ ':'')+j+'</text>')}
+$('map1').innerHTML=svg||'<text x="15" y="78" fill="#567">Clone to reveal your first commit.</text>'
+$('changes').textContent=!t?'Your practice folder is empty.':'Team main → '+(t<6.1?'A':t<14.8?'B':'F')+'   ·   '+(t>=13.1&&t<13.2?'Conflict in coach.js':t>=13.2&&t<13.3?'Edited • stage the resolution':(t>=1&&t<2.1||t>=10.1&&t<11.1||t>=14.3&&t<14.4)?'Modified: coach.js':(t>=2.1&&t<3.1||t>=11.1&&t<11.2||t>=13.3&&t<13.4||t>=14.4&&t<14.5)?'Staged: coach.js':'Working tree clean')
+output();try{localStorage.setItem(key,JSON.stringify([n,k,best,history]))}catch{$('warning').textContent='Storage unavailable. Keep this tab open.'}}
+function output(){let el=$('log1');el.textContent=history.join('\n')||'Ready. Type the command and press Enter.';el.scrollTop=el.scrollHeight}
+function go(i){n=i;k=0;history=[];$("cmd").value="";draw();$('cmd').focus()}
+$('retry').onclick=()=>go(n);$('next').onclick=()=>go((n+1)%15)
+$('hint').onclick=()=>{let a=lessons[n][3].split('|')[k];$('tip').textContent=++h===1?(n===14?['Create a branch named goal.','Switch to goal.','Change 5 to 10. Keep the label.','Stage coach.js.','Record a snapshot with a message.','Switch to the receiving branch.','Merge goal.','Share your commits.'][k]:'Try the example above. Check spaces, spelling and punctuation.'):a}
+function run(s,edit=false){
+let a=lessons[n][3].split('|'),want=a[k],{b,cur,t}=state()
+if(!want)return
+s=s.trim().replace(/[“”]/g,'"').replace(/[‘’]/g,"'")
+let c=s.replace(/\s+/g,' '),ok=c===want
+if(edit){if(!want.startsWith('const'))return
+ok=n===13?/^const label\s*=\s*(["'])Team reps\1;?$/.test(c):/^const label\s*=\s*(["'])Team reps\1;? const target\s*=\s*10;?$/.test(c)}
+else if(want.startsWith('const')){ $('note').textContent='Use the file editor and click Save file.';return}
+else if(want.startsWith('git commit'))ok=/^git commit -m (["'])[^"']+\1$/.test(c)&&c.slice(15,-1).trim().length>0
+else if(n===4&&c==='git log'||want==='git add coach.js'&&c==='git add .')ok=true
+else if(n===14&&!k&&c==='git switch -c goal'){ok=true;k++}
+history.push(edit?'[Save coach.js]':'$ '+s)
+if(!ok){history.push(c==='git branch'&&t?Object.keys(b).map(j=>(cur===j?'* ':'  ')+j).join('\n'):edit?'Check the label, target and conflict markers.':c.startsWith('git branch ')&&want.startsWith('git switch')?'Branch creates a name. Use switch to move.':'Try again. This simulator accepts the mission command. Use Get a hint for help.');output();return}
+history.push(lessons[n][4].split('|')[k++]);if(k===a.length)best=Math.max(best,n+1);draw();if(k===a.length)$('next').focus();else if(a[k].startsWith('const'))$('file').focus();else $('cmd').focus()}
+$('terminal').onsubmit=e=>{e.preventDefault();run($('cmd').value);$('cmd').value=''}
+$('save').onclick=()=>run($('file').value,true);draw()
+</script></html>
