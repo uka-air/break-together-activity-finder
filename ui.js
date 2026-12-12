@@ -13,13 +13,15 @@ function renderActivities(items) {
   }
   items.forEach(function (activity) {
     const card = document.createElement("article");
-    const tag = document.createElement("span"); tag.className = "tag";
-    tag.textContent = activity.place === "indoor" ? "Indoors" : "Outdoors";
+    const placeTag = document.createElement("span"); placeTag.className = "tag";
+    placeTag.textContent = activity.place === "indoor" ? "Indoors" : "Outdoors";
+    const countTag = document.createElement("span"); countTag.className = "tag";
+    countTag.textContent = Math.floor(form.elements.minutes.value / activity.minutes) + "x";
     const title = document.createElement("h3"); title.textContent = activity.name;
     const description = document.createElement("p"); description.textContent = activity.description;
     const detail = document.createElement("p"); detail.className = "meta";
     detail.textContent = activity.minutes + " min · " + activity.minPeople + "–" + activity.maxPeople + " people";
-    card.append(tag, title, description, detail); results.append(card);
+    card.append(placeTag, countTag, title, description, detail); results.append(card);
   });
 }
 form.addEventListener("submit", function (event) {
