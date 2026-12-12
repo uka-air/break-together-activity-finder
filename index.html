@@ -1,1 +1,50 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Break Together · Activity finder</title><link rel="stylesheet" href="style.css"><script defer src="activities.js"></script><script defer src="logic.js"></script><script defer src="ui.js"></script></head><body><main><header><div class="eyebrow">BUILD TOGETHER · DAY 2</div><h1>A little time.<br>Something fun together.</h1><p>Find an activity for your group, using the time you have.</p><p id="prototype-note" class="note">Starter prototype: time and group size work. Connecting the place filter is your team mission.</p></header><section class="panel" aria-labelledby="finder-title"><h2 id="finder-title">What works for your group?</h2><form id="activity-form" novalidate><div class="fields"><label>Time available (minutes)<input name="minutes" id="minutes" type="number" min="1" max="180" step="1" value="15" inputmode="numeric"></label><label>People in your group<input name="people" id="people" type="number" min="1" max="10" step="1" value="5" inputmode="numeric"></label><label>Where do you want to play?<select name="place" id="place"><option value="any">Anywhere</option><option value="indoor">Indoors</option><option value="outdoor">Outdoors</option></select></label></div><button type="submit">Find activities</button><p id="error" class="error" role="alert"></p></form></section><section aria-label="Suggested activities"><p id="status" class="status" role="status" aria-live="polite">Choose your options, then find activities.</p><div id="results" class="cards"></div></section><footer><p class="hint">Made for a small team to improve together. Works offline. No accounts or personal information needed.</p></footer></main></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Break Together · Activity finder</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="activities.js"></script>
+    <script defer src="logic.js"></script>
+    <script defer src="ui.js"></script>
+</head>
+
+<body>
+    <main>
+        <header>
+            <div class="eyebrow">BUILD TOGETHER · DAY 2</div>
+            <h1>A little time.<br>Something fun together.</h1>
+            <p>Find an activity for your group, using the time you have.</p>
+            <p id="prototype-note" class="note">Starter prototype: time and group size work. Connecting the place filter
+                is your team mission.</p>
+        </header>
+        <section class="panel" aria-labelledby="finder-title">
+            <h2 id="finder-title">What works for your group?</h2>
+            <form id="activity-form" novalidate>
+                <div class="fields"><label>Time available (minutes)<input name="minutes" id="minutes" type="number"
+                            min="1" max="180" step="1" value="15" inputmode="numeric"></label><label>People in your
+                        group<input name="people" id="people" type="number" min="1" max="10" step="1" value="5"
+                            inputmode="numeric"></label><label>Where do you want to play?<select name="place"
+                            id="place">
+                            <option value="any">Anywhere</option>
+                            <option value="indoor">Indoors</option>
+                            <option value="outdoor">Outdoors</option>
+                        </select></label></div><button type="submit">Find activities</button>
+                <p id="error" class="error" role="alert"></p>
+            </form>
+        </section>
+        <section aria-label="Suggested activities">
+            <p id="status" class="status" role="status" aria-live="polite">Choose your options, then find activities.
+            </p>
+            <div id="results" class="cards"></div>
+        </section>
+        <footer>
+            <p class="hint">Made for a small team to improve together. Works offline. No accounts or personal
+                information needed.</p>
+        </footer>
+    </main>
+</body>
+
+</html>
