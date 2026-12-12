@@ -13,6 +13,12 @@ function renderActivities(items) {
   }
   items.forEach(function (activity) {
     const card = document.createElement("article");
+    const skipButton = document.createElement("span"); skipButton.className = "skip";
+    skipButton.textContent = "Skip";
+    skipButton.addEventListener("click", function () {
+      card.remove();
+      status.textContent = results.children.length + (results.children.length === 1 ? " activity left" : " activities left");
+    });
     const placeTag = document.createElement("span"); placeTag.className = "tag";
     placeTag.textContent = activity.place === "indoor" ? "Indoors" : "Outdoors";
     const countTag = document.createElement("span"); countTag.className = "tag";
@@ -21,7 +27,7 @@ function renderActivities(items) {
     const description = document.createElement("p"); description.textContent = activity.description;
     const detail = document.createElement("p"); detail.className = "meta";
     detail.textContent = activity.minutes + " min · " + activity.minPeople + "–" + activity.maxPeople + " people";
-    card.append(placeTag, countTag, title, description, detail); results.append(card);
+    card.append(skipButton, placeTag, countTag, title, description, detail); results.append(card);
   });
 }
 form.addEventListener("submit", function (event) {

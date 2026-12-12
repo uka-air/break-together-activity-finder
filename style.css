@@ -132,7 +132,17 @@ button:hover {
 }
 
 .cards p {
-    margin: 4px 0 16px
+    margin: 4px 0 0px
+}
+
+.skip {
+    float: right;
+    background-color: transparent;
+    color: #000;
+    border: 0;
+    padding: 4px 10px;
+    font-size: 13px;
+    cursor: pointer
 }
 
 .tag + .tag {
