@@ -20,7 +20,7 @@ function findActivities(activities, minutes, people, place) {
     const fitsGroup = activity.minPeople <= people && people <= activity.maxPeople;
     // TEAM MISSION: the place selector is not connected to this rule yet.
     // "any" should allow both places. Otherwise match the chosen place.
-    const matchesPlace = true;
+    const matchesPlace = place == "any" ? true : (place == activity.place);
     return fitsTime && fitsGroup && matchesPlace;
   });
 }
