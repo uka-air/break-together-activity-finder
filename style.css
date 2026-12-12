@@ -74,6 +74,7 @@ input,
 select {
     display: block;
     width: 100%;
+    height: 46px;
     padding: 12px;
     border: 1px solid #888888;
     background: #fff;
@@ -127,7 +128,15 @@ button:hover {
 }
 
 .cards h3 {
-    margin-top: 8px
+    margin: 8px 0 0
+}
+
+.cards p {
+    margin: 4px 0 16px
+}
+
+.tag + .tag {
+    margin-left: 8px
 }
 
 .tag {
