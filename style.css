@@ -124,25 +124,38 @@ button:hover {
 }
 
 .cards article {
-    margin: 0
+    margin: 0;
+    position: relative
+}
+
+.dismiss {
+    position: absolute;
+    top: 24px;
+    right: 16px;
+    margin: 0;
+    height: 29px;
+    padding: 0 8px;
+    background: transparent;
+    color: #000;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 200
+}
+
+.dismiss:hover {
+    background: transparent
 }
 
 .cards h3 {
-    margin: 8px 0 0
+    margin: 16px 0 0
 }
 
 .cards p {
-    margin: 4px 0 16px
+    margin: 4px 0 8px
 }
 
-.skip {
-    float: right;
-    background-color: transparent;
-    color: #000;
-    border: 0;
-    padding: 4px 10px;
-    font-size: 13px;
-    cursor: pointer
+.cards .meta {
+    margin-bottom: 0
 }
 
 .tag + .tag {
@@ -241,6 +254,11 @@ li {
     .panel,
     article {
         padding: 20px
+    }
+
+    .dismiss {
+        top: 20px;
+        right: 12px
     }
 
     .table-wrap {

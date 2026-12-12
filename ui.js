@@ -5,36 +5,24 @@ const results = document.querySelector("#results");
 const selected = document.querySelector("#selected");
 let timeRemaining = 0;
 
-function getSelectedActivities() {
-  return Array.from(selected.children).map(function (card) {
-    const id = card.dataset.activityId;
-    return ACTIVITIES.find(function (activity) {
-      return activity.id === id;
-    });
-  }).filter(function (activity) {
-    return Boolean(activity);
-  });
-}
-
-function getSelectedActivitiesCount() {
-  return getSelectedActivities().length;
-}
-
-function updateStatus(activitiesFound) {
-  const activityLabel = activitiesFound.length === 1 ? " activity found" : " activities found";
+function updateStatus(activitiesFoundCount) {
+  const activityLabel = activitiesFoundCount === 1 ? " activity found" : " activities found";
   const minuteLabel = timeRemaining === 1 ? " minute left" : " minutes left";
-  status.textContent = activitiesFound.length + activityLabel + " · " + timeRemaining + minuteLabel;
+  status.textContent = activitiesFoundCount + activityLabel + " · " + timeRemaining + minuteLabel;
 }
 
 function createActivityCard(activity, count, isSelected) {
   const card = document.createElement("article");
   card.dataset.activityId = activity.id;
 
-  const skipButton = document.createElement("span");
-  skipButton.className = "skip";
-  skipButton.textContent = "Skip";
-  skipButton.setAttribute("role", "button");
-  skipButton.setAttribute("tabindex", "0");
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "dismiss";
+  removeButton.textContent = "×";
+  removeButton.setAttribute(
+    "aria-label",
+    isSelected ? "Remove one " + activity.name + " from selected" : "Remove " + activity.name
+  );
 
   const placeTag = document.createElement("span");
   placeTag.className = "tag";
@@ -42,11 +30,9 @@ function createActivityCard(activity, count, isSelected) {
 
   const countTag = document.createElement("span");
   countTag.className = "tag activity-count";
-  countTag.id = "activity-count";
   countTag.textContent = count + "x";
 
   const title = document.createElement("h3");
-  title.id = "activity-title";
   title.textContent = activity.name;
 
   const description = document.createElement("p");
@@ -56,7 +42,24 @@ function createActivityCard(activity, count, isSelected) {
   detail.className = "meta";
   detail.textContent = activity.minutes + " min · " + activity.minPeople + "–" + activity.maxPeople + " people";
 
-  card.append(skipButton, placeTag, countTag, title, description, detail);
+  removeButton.addEventListener("click", function () {
+    if (!isSelected) {
+      card.remove();
+      updateStatus(results.querySelectorAll("article").length);
+      return;
+    }
+
+    const currentCount = parseInt(countTag.textContent, 10);
+    if (currentCount > 1) {
+      countTag.textContent = (currentCount - 1) + "x";
+    } else {
+      card.remove();
+    }
+    timeRemaining = timeRemaining + activity.minutes;
+    searchActivities();
+  });
+
+  card.append(removeButton, placeTag, countTag, title, description, detail);
 
   if (!isSelected) {
     const addButton = document.createElement("button");
@@ -69,45 +72,17 @@ function createActivityCard(activity, count, isSelected) {
       });
 
       if (existingCard) {
-        const countTag = existingCard.querySelector(".activity-count");
-        const currentCount = parseInt(countTag.textContent, 10);
-        countTag.textContent = (currentCount + 1) + "x";
+        const existingCountTag = existingCard.querySelector(".activity-count");
+        const currentCount = parseInt(existingCountTag.textContent, 10);
+        existingCountTag.textContent = (currentCount + 1) + "x";
       } else {
-        const selectedCard = createActivityCard(activity, 1, true);
-        selected.append(selectedCard);
+        selected.append(createActivityCard(activity, 1, true));
       }
 
       timeRemaining = timeRemaining - activity.minutes;
       searchActivities();
     });
     card.append(addButton);
-  }
-
-  const removeSelectedActivity = function () {
-    if (!isSelected) return;
-
-    const countTag = card.querySelector(".activity-count");
-    const currentCount = parseInt(countTag.textContent, 10);
-    if (currentCount > 1) {
-      countTag.textContent = (currentCount - 1) + "x";
-      timeRemaining = timeRemaining + activity.minutes;
-    } else {
-      card.remove();
-      timeRemaining = timeRemaining + activity.minutes;
-    }
-    searchActivities();
-  };
-
-  if (isSelected) {
-    skipButton.addEventListener("click", removeSelectedActivity);
-    skipButton.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        removeSelectedActivity();
-      }
-    });
-  } else {
-    skipButton.remove();
   }
 
   return card;
@@ -129,14 +104,10 @@ function renderActivities(items) {
   });
 }
 
-function searchActivities(event) {
-  if (event && typeof event.preventDefault === "function") {
-    event.preventDefault();
-  }
-
+function searchActivities() {
   const people = form.elements.people.value;
   const place = form.elements.place.value;
-  const problem = validateInputs(timeRemaining, people, place);
+  const problem = validateInputs(form.elements.minutes.value, people, place);
   error.textContent = problem;
 
   if (problem) {
@@ -145,8 +116,8 @@ function searchActivities(event) {
     return;
   }
 
-  const matches = findActivities(ACTIVITIES, Number(timeRemaining), Number(people), place);
-  updateStatus(matches);
+  const matches = findActivities(ACTIVITIES, timeRemaining, Number(people), place);
+  updateStatus(matches.length);
   renderActivities(matches);
 }
 
